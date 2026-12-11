@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpiderBot Controller</title>
+
+<style>
+:root {
+    --bg:#0b0d10;
+    --panel:#15191f;
+    --panel2:#1b2028;
+    --line:#2a3039;
+    --red:#ef4444;
+    --red2:#b91c1c;
+    --text:#e9edf2;
+    --muted:#9aa4b2;
+    --green:#36c98a;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    min-height:100vh;
+}
+
+header {
+    height:68px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 24px;
+    background:#101318;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+
+.logo {
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    background:linear-gradient(145deg,#ef4444,#851d24);
+    display:grid;
+    place-items:center;
+    font-size:21px;
+}
+
+.sub {
+    font-size:11px;
+    color:var(--muted);
+    font-weight:600;
+    letter-spacing:1.5px;
+}
+
+button {
+    font:inherit;
+    cursor:pointer;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--panel2);
+    color:var(--text);
+    transition:.15s;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+}
+
+button:hover {
+    filter:brightness(1.2);
+    transform:translateY(-1px);
+}
+
+button:active {
+    transform:scale(.97);
+}
+
+.connect {
+    padding:10px 16px;
+    border-color:#3d454f;
+}
+
+.connect.connected {
+    border-color:var(--green);
+    color:var(--green);
+}
+
+main {
+    padding:18px;
+    max-width:1500px;
+    margin:auto;
+}
+
+.layout {
+    display:grid;
+    grid-template-columns:250px minmax(360px,1fr) 250px;
+    gap:16px;
+    align-items:stretch;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+}
+
+.panel-title {
+    font-size:12px;
+    color:var(--muted);
+    font-weight:800;
+    letter-spacing:1.4px;
+    margin:0 0 14px;
+}
+
+.movement {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:9px;
+}
+
+.padrow {
+    display:flex;
+    gap:9px;
+    align-items:center;
+}
+
+.dir {
+    width:58px;
+    height:54px;
+    font-size:21px;
+    font-weight:700;
+}
+
+.dir:active,
+.action:active {
+    background:#313944;
+}
+
+.empty {
+    width:58px;
+    height:54px;
+}
+
+.speedbox {
+    margin-top:22px;
+}
+
+.speedhead {
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:10px;
+}
+
+.speedhead strong {
+    color:var(--text);
+}
+
+input[type=range] {
+    width:100%;
+    accent-color:var(--red);
+}
+
+.speedticks {
+    display:flex;
+    justify-content:space-between;
+    color:#687383;
+    font-size:11px;
+    margin-top:4px;
+}
+
+.camera {
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    min-height:410px;
+}
+
+.camhead {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:4px 4px 12px;
+}
+
+.livebadge {
+    font-size:11px;
+    color:var(--muted);
+    display:flex;
+    gap:7px;
+    align-items:center;
+}
+
+.dot {
+    width:7px;
+    height:7px;
+    background:#59616d;
+    border-radius:50%;
+}
+
+.screen {
+    flex:1;
+    min-height:300px;
+    border-radius:12px;
+    background:#080a0c;
+    border:1px solid #232931;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    position:relative;
+}
+
+.screen img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:none;
+}
+
+.placeholder {
+    color:#606b79;
+}
+
+.camicon {
+    font-size:38px;
+    margin-bottom:10px;
+    opacity:.7;
+}
+
+.placeholder p {
+    font-size:13px;
+    margin:4px;
+}
+
+.camfoot {
+    display:flex;
+    justify-content:space-between;
+    color:#788493;
+    font-size:11px;
+    padding:10px 2px 0;
+}
+
+.actions {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+}
+
+.action {
+    padding:12px 8px;
+    min-height:52px;
+    font-size:13px;
+    font-weight:650;
+}
+
+.action .emoji {
+    display:block;
+    font-size:18px;
+    margin-bottom:4px;
+}
+
+.wide {
+    grid-column:1/-1;
+}
+
+.servo {
+    margin-top:10px;
+    width:100%;
+    padding:10px;
+    font-size:12px;
+    color:#c3cbd5;
+}
+
+.stop {
+    width:100%;
+    background:linear-gradient(145deg,#ef4444,#b91c1c);
+    border:none;
+    border-radius:15px;
+    padding:18px;
+    margin-top:14px;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:1px;
+    box-shadow:0 7px 25px #b91c1c33;
+}
+
+.stop small {
+    display:block;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:1.2px;
+    margin-top:4px;
+}
+
+.statusline {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:12px;
+    text-align:center;
+    min-height:16px;
+}
+
+.modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#000a;
+    z-index:5;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+}
+
+.modal.open {
+    display:flex;
+}
+
+.modalbox {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px;
+    width:min(420px,100%);
+}
+
+.modalbox h2 {
+    margin:0 0 18px;
+    font-size:18px;
+}
+
+.field {
+    margin:14px 0;
+}
+
+.field label {
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:7px;
+}
+
+.field input {
+    width:100%;
+    padding:11px;
+    border:1px solid var(--line);
+    background:#0e1115;
+    border-radius:9px;
+    color:var(--text);
+}
+
+.field small {
+    color:#687483;
+}
+
+.modalbuttons {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:18px;
+}
+
+.modalbuttons button {
+    padding:10px 14px;
+}
+
+.save {
+    background:var(--red2);
+    border-color:var(--red2);
+}
+
+@media(max-width:950px) {
+    .layout {
+        grid-template-columns:220px 1fr;
+    }
+
+    .right {
+        grid-column:1/-1;
+    }
+
+    .actions {
+        grid-template-columns:repeat(3,1fr);
+    }
+}
+
+@media(max-width:650px) {
+    header {
+        padding:0 12px;
+    }
+
+    main {
+        padding:10px;
+    }
+
+    .layout {
+        grid-template-columns:1fr;
+    }
+
+    .camera {
+        min-height:340px;
+        grid-row:1;
+    }
+
+    .left,
+    .right {
+        grid-column:auto;
+    }
+
+    .actions {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .dir {
+        width:64px;
+        height:58px;
+    }
+
+    .panel {
+        padding:14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo">🕷</div>
+        <div>
+            SPIDERBOT
+            <div class="sub">CONTROL STATION</div>
+        </div>
+    </div>
+
+    <button class="connect" id="connectBtn" onclick="checkConnection()">
+        Connect
+    </button>
+</header>
+
+<main>
+<div class="layout">
+
+<!-- MOVEMENT PANEL -->
+<section class="panel left">
+
+    <h3 class="panel-title">MOVEMENT</h3>
+
+    <div class="movement">
+
+        <div class="padrow">
+            <button class="dir"
+                aria-label="Forward"
+                onpointerdown="startMove('forward',event)"
+                onpointerup="stopMove()"
+                onpointercancel="stopMove()"
+                onlostpointercapture="stopMove()">
+                ▲
+            </button>
+        </div>
+
+        <div class="padrow">
+            <button class="dir"
+                aria-label="Left"
+                onpointerdown="startMove('left',event)"
+                onpointerup="stopMove()"
+                onpointercancel="stopMove()"
+                onlostpointercapture="stopMove()">
+                ◀
+            </button>
+
+            <div class="empty"></div>
+
+            <button class="dir"
+                aria-label="Right"
+                onpointerdown="startMove('right',event)"
+                onpointerup="stopMove()"
+                onpointercancel="stopMove()"
+                onlostpointercapture="stopMove()">
+                ▶
+            </button>
+        </div>
+
+        <div class="padrow">
+            <button class="dir"
+                aria-label="Backward"
+                onpointerdown="startMove('backward',event)"
+                onpointerup="stopMove()"
+                onpointercancel="stopMove()"
+                onlostpointercapture="stopMove()">
+                ▼
+            </button>
+        </div>
+
+    </div>
+
+    <!-- SPEED CONTROL -->
+    <div class="speedbox">
+
+        <div class="speedhead">
+            <span>Movement Speed</span>
+            <strong id="speedValue">50%</strong>
+        </div>
+
+        <input
+            id="speedSlider"
+            type="range"
+            min="1"
+            max="100"
+            value="50"
+            oninput="setSpeed(this.value)">
+
+        <div class="speedticks">
+            <span>Slow</span>
+            <span>Fast</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CAMERA PANEL -->
+<section class="panel camera">
+
+    <div class="camhead">
+
+        <h3 class="panel-title" style="margin:0">
+            CAMERA FEED
+        </h3>
+
+        <span class="livebadge">
+            <i class="dot" id="liveDot"></i>
+            <span id="liveText">NOT CONNECTED</span>
+        </span>
+
+    </div>
+
+    <div class="screen">
+
+        <img id="camImage" alt="SpiderBot camera stream">
+
+        <div class="placeholder" id="camPlaceholder">
+            <div class="camicon">▣</div>
+            <p>Camera feed unavailable</p>
+            <p>ESP32-CAM stream URL can be added in Settings</p>
+        </div>
+
+    </div>
+
+    <div class="camfoot">
+        <span>ESP32-CAM</span>
+        <span id="camStatus">Waiting for camera</span>
+    </div>
+
+</section>
+
+<!-- ACTION PANEL -->
+<section class="panel right">
+
+    <h3 class="panel-title">ROBOT ACTIONS</h3>
+
+    <div class="actions">
+
+        <button class="action" onclick="sendAction('stand')">
+            <span class="emoji">🧍</span>
+            Stand
+        </button>
+
+        <button class="action" onclick="sendAction('sit')">
+            <span class="emoji">🪑</span>
+            Sit
+        </button>
+
+        <button class="action" onclick="sendAction('wave')">
+            <span class="emoji">👋</span>
+            Wave
+        </button>
+
+        <button class="action" onclick="sendAction('shake')">
+            <span class="emoji">🤝</span>
+            Shake
+        </button>
+
+        <button class="action" onclick="sendAction('dance')">
+            <span class="emoji">💃</span>
+            Dance
+        </button>
+
+        <button class="action" onclick="sendAction('reset')">
+            <span class="emoji">🔄</span>
+            Reset
+        </button>
+
+    </div>
+
+    <button class="servo" onclick="sendServo90()">
+        ⚙ All Servos → 90°
+    </button>
+
+    <button class="stop" onclick="emergencyStop()">
+        ■ STOP
+        <small>EMERGENCY STOP</small>
+    </button>
+
+    <div class="statusline" id="status">
+        Controller ready · Robot not connected
+    </div>
+
+</section>
+
+</div>
+</main>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+
+    <div class="modalbox">
+
+        <h2>Connection Settings</h2>
+
+        <div class="field">
+            <label>Robot ESP32 IP / API Base URL</label>
+
+            <input
+                id="robotIP"
+                value="http://192.168.4.1"
+                placeholder="http://192.168.4.1">
+        </div>
+
+        <div class="field">
+            <label>ESP32-CAM Stream URL</label>
+
+            <input
+                id="cameraURL"
+                placeholder="Add camera stream URL later">
+
+            <small>Leave blank for now if ESP32-CAM is not available.</small>
+        </div>
+
+        <div class="modalbuttons">
+            <button onclick="closeSettings()">Cancel</button>
+            <button class="save" onclick="saveSettings()">Save</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+let ROBOT_IP = 'http://192.168.4.1';
+let CAMERA_URL = '';
+let activeMoveDirection = null;
+
+// STATUS MESSAGE
+function status(t) {
+    document.getElementById('status').textContent = t;
+}
+
+// OPEN SETTINGS
+function openSettings() {
+    document.getElementById('robotIP').value = ROBOT_IP;
+    document.getElementById('cameraURL').value = CAMERA_URL;
+    document.getElementById('settingsModal').classList.add('open');
+}
+
+// CLOSE SETTINGS
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+}
+
+// SAVE SETTINGS
+function saveSettings() {
+    ROBOT_IP = document.getElementById('robotIP')
+        .value.trim().replace(/\/$/,'');
+
+    CAMERA_URL = document.getElementById('cameraURL')
+        .value.trim();
+
+    setCamera();
+    closeSettings();
+    status('Settings saved');
+}
+
+// HTTP API REQUEST
+async function api(path) {
+    try {
+        const response = await fetch(ROBOT_IP + path, {
+            mode:'cors',
+            signal:AbortSignal.timeout(3000)
+        });
+
+        if (!response.ok)
+            throw Error('HTTP ' + response.status);
+
+        return await response.text();
+
+    } catch(e) {
+        status('Command failed · check Wi-Fi / ESP32 API');
+        console.warn(e);
+        return null;
+    }
+}
+
+// CHECK CONNECTION
+async function checkConnection() {
+
+    const b = document.getElementById('connectBtn');
+
+    b.textContent = 'Checking…';
+
+    const result = await api('/status');
+
+    if (result !== null) {
+
+        b.textContent = 'Connected';
+        b.classList.add('connected');
+        status('Robot connected');
+
+    } else {
+
+        b.textContent = 'Connect';
+        b.classList.remove('connected');
+        status('Unable to connect to robot');
+
+    }
+}
+
+// CONTINUOUS MOVEMENT
+function startMove(direction,event) {
+
+    if (event) {
+        event.preventDefault();
+
+        try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+        } catch(e) {}
+    }
+
+    // Prevent duplicate requests for the same direction
+    if (activeMoveDirection === direction)
+        return;
+
+    // Stop previous direction before starting a new one
+    if (activeMoveDirection)
+        api('/stop');
+
+    activeMoveDirection = direction;
+
+    api('/move?direction=' + encodeURIComponent(direction));
+
+    status('Moving ' + direction);
+}
+
+// RELEASE = STOP
+function stopMove() {
+
+    if (activeMoveDirection !== null) {
+
+        activeMoveDirection = null;
+
+        api('/stop');
+
+        status('Movement stopped');
+    }
+}
+
+// ACTION BUTTONS
+function sendAction(action) {
+
+    api('/action?name=' + encodeURIComponent(action));
+
+    status('Action: ' + action);
+}
+
+// SPEED CONTROL
+function setSpeed(value) {
+
+    document.getElementById('speedValue').textContent = value + '%';
+
+    api('/speed?value=' + value);
+}
+
+// SERVO 90
+function sendServo90() {
+
+    api('/servo?angle=90');
+
+    status('All servos → 90°');
+}
+
+// EMERGENCY STOP
+function emergencyStop() {
+
+    activeMoveDirection = null;
+
+    api('/stop');
+
+    status('EMERGENCY STOP sent');
+}
+
+// CAMERA
+function setCamera() {
+
+    const img = document.getElementById('camImage');
+    const placeholder = document.getElementById('camPlaceholder');
+    const dot = document.getElementById('liveDot');
+    const txt = document.getElementById('liveText');
+    const camStatus = document.getElementById('camStatus');
+
+    if (CAMERA_URL) {
+
+        img.onload = () => {
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+
+            txt.textContent = 'LIVE';
+            dot.style.background = '#36c98a';
+            camStatus.textContent = 'Camera streaming';
+        };
+
+        img.onerror = () => {
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+
+            txt.textContent = 'STREAM ERROR';
+            dot.style.background = '#ef4444';
+            camStatus.textContent = 'Stream connection failed';
+        };
+
+        img.src = '';
+
+        setTimeout(() => {
+            img.src = CAMERA_URL + '?t=' + Date.now();
+        }, 100);
+
+    } else {
+
+        img.onload = null;
+        img.onerror = null;
+        img.src = '';
+
+        img.style.display = 'none';
+        placeholder.style.display = 'flex';
+
+        txt.textContent = 'NOT CONNECTED';
+        dot.style.background = '#59616d';
+        camStatus.textContent = 'Waiting for camera';
+    }
+}
+
+// SETTINGS SHORTCUT
+document.querySelector('.brand')
+    .addEventListener('dblclick',openSettings);
+
+document.getElementById('connectBtn')
+    .addEventListener('contextmenu',e => {
+        e.preventDefault();
+        openSettings();
+    });
+
+setCamera();
+
+</script>
+
+</body>
+</html>
